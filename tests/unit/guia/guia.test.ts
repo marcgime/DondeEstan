@@ -9,6 +9,7 @@ vi.mock('firebase/firestore', () => {
     doc: vi.fn((_db, _col, _sub, _subCol, id) => ({ type: 'doc-ref', id })),
     collection: vi.fn((_db, ...parts) => ({ type: 'col-ref', path: parts.join('/') })),
     addDoc: vi.fn(async () => ({ id: 'new-trip-123' })),
+    updateDoc: vi.fn(async () => {}),
     deleteDoc: vi.fn(async () => {}),
     query: vi.fn((...args) => ({ type: 'query', args })),
     orderBy: vi.fn((field, dir) => ({ type: 'orderBy', field, dir })),
@@ -122,10 +123,80 @@ describe('Guia Module Tests', () => {
     it('debe eliminar un viaje sin errores', async () => {
       await expect(service.deleteTrip('grp-1', 'trip-1')).resolves.not.toThrow();
     });
+
+    it('debe actualizar un viaje existente y rechazar si falta groupId o tripId', async () => {
+      await expect(service.updateTrip('', 'trip-1', {})).rejects.toThrow('ID de grupo requerido');
+      await expect(service.updateTrip('grp-1', '', {})).rejects.toThrow('ID de viaje requerido');
+      await expect(
+        service.updateTrip('grp-1', 'trip-1', {
+          metadatos: {
+            destino: 'Sevilla',
+            alojamiento_ubicacion: 'Triana',
+            fecha_llegada: '2026-12-01',
+            fecha_salida: '2026-12-03',
+            duracion_dias: 2,
+            resumen_estilo: 'Cultura',
+            created_by: 'u1',
+            created_by_name: 'Marc',
+          },
+        })
+      ).resolves.not.toThrow();
+    });
   });
 
-  describe('renderGuiaView (acceso único sin menú superior)', () => {
-    it('renderiza el iframe de GuIA directamente sin barra superior ni selector de grupos', async () => {
+  describe('Mappers de puente GuIA (toGuiaRawItinerary / fromGuiaRawItinerary)', () => {
+    it('debe convertir GroupTrip a GuiaRawItinerary y viceversa preservando campos', async () => {
+      const { toGuiaRawItinerary, fromGuiaRawItinerary } = await import('../../../src/guia/views/GuiaView');
+      const raw = {
+        id: 'local-1',
+        destino: 'Tokio',
+        alojamiento: 'Shinjuku',
+        llegada: '2027-04-01',
+        salida: '2027-04-05',
+        metadatos_itinerario: {
+          destino: 'Tokio',
+          alojamiento: 'Shinjuku',
+          fecha_inicio: '2027-04-01',
+          fecha_fin: '2027-04-05',
+          duracion_dias: 4,
+          resumen_estilo: 'Urbano',
+        },
+        plan_diario: [],
+      };
+
+      const tripData = fromGuiaRawItinerary(raw, 'grp-tokio', {
+        uid: 'u1',
+        email: 'marc@test.com',
+        display_name: 'Marc',
+        role: 'member',
+        status: 'active',
+      });
+
+      expect(tripData.groupId).toBe('grp-tokio');
+      expect(tripData.metadatos.destino).toBe('Tokio');
+      expect(tripData.metadatos.duracion_dias).toBe(4);
+      expect(tripData.raw_itinerary).toEqual(raw);
+
+      const roundTrip = toGuiaRawItinerary({
+        id: 'fs-trip-99',
+        created_at: 123456,
+        ...tripData,
+      });
+      expect(roundTrip.id).toBe('fs-trip-99');
+      expect(roundTrip.destino).toBe('Tokio');
+    });
+  });
+
+  describe('renderGuiaView (acceso único y selector condicional)', () => {
+    it('renderiza el iframe de GuIA directamente sin barra superior ni selector de grupos cuando hay 1 grupo', async () => {
+      if (typeof window === 'undefined') {
+        vi.stubGlobal('window', {
+          location: { origin: 'http://localhost:5173' },
+          localStorage: { getItem: () => '', setItem: () => {} },
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        });
+      }
       const { renderGuiaView } = await import('../../../src/guia/views/GuiaView');
       const container = {
         innerHTML: '',

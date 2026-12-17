@@ -607,7 +607,40 @@
       return res;
     }
 
+    let isHostMode = false;
+    let hostOrigin = '';
+    let hostGroupName = '';
+    let hostTrips = [];
+
+    function isEmbeddedInHost() {
+      try {
+        return Boolean(window.parent && window.parent !== window);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function postToHost(msg) {
+      if (!isEmbeddedInHost()) return;
+      try {
+        const target = hostOrigin || (document.referrer ? new URL(document.referrer).origin : '*');
+        window.parent.postMessage(msg, target);
+      } catch (e) {
+        void e;
+      }
+    }
+
     function getLocalItineraries() {
+      if (isHostMode) {
+        return hostTrips.map(it => {
+          if (it && Array.isArray(it.plan_diario)) {
+            it.plan_diario.forEach((d, idx) => {
+              resolveDayDate(it, d, idx);
+            });
+          }
+          return it;
+        });
+      }
       try {
         const raw = localStorage.getItem(LS_ITINERARIES_KEY);
         if (!raw) {
@@ -632,6 +665,10 @@
     }
 
     function saveLocalItineraries(list) {
+      if (isHostMode) {
+        hostTrips = Array.isArray(list) ? list : [];
+        return;
+      }
       try {
         localStorage.setItem(LS_ITINERARIES_KEY, JSON.stringify(list));
       } catch (e) {
@@ -1161,6 +1198,11 @@
     }
 
     async function loadCatalog() {
+      if (isHostMode) {
+        currentItineraries = getLocalItineraries();
+        renderCatalog();
+        return;
+      }
       const res = await apiFetch('/api/itineraries');
       if (res.ok && Array.isArray(res.data)) {
         currentItineraries = res.data;
@@ -1301,6 +1343,9 @@
         target.metadatos_itinerario.destino = destino;
         target.metadatos_itinerario.alojamiento_ubicacion = alojamiento;
         saveLocalItineraries(list);
+        if (isHostMode) {
+          postToHost({ type: 'GUIA_UPDATE_TRIP', payload: { tripId: id, itinerary: target } });
+        }
       }
 
       closeEditModal();
@@ -1320,6 +1365,9 @@
       let list = getLocalItineraries();
       list = list.filter(it => it.id !== id);
       saveLocalItineraries(list);
+      if (isHostMode) {
+        postToHost({ type: 'GUIA_DELETE_TRIP', payload: { tripId: id } });
+      }
 
       closeDeleteModal();
       if (activeItinerary && activeItinerary.id === id) {
@@ -1330,12 +1378,17 @@
     }
 
     async function loadItineraryDetail(id) {
-      const res = await apiFetch('/api/itineraries/' + id);
-      if (res.ok && res.data) {
-        activeItinerary = res.data;
-      } else {
+      if (isHostMode) {
         const list = getLocalItineraries();
         activeItinerary = list.find(it => it.id === id) || null;
+      } else {
+        const res = await apiFetch('/api/itineraries/' + id);
+        if (res.ok && res.data) {
+          activeItinerary = res.data;
+        } else {
+          const list = getLocalItineraries();
+          activeItinerary = list.find(it => it.id === id) || null;
+        }
       }
 
       if (!activeItinerary) {
@@ -1574,10 +1627,13 @@
           newItinerary.salida = salida;
         }
 
-        // Guardar en almacenamiento local
+        // Guardar en almacenamiento local o sincronizar con Host
         const list = getLocalItineraries();
         list.unshift(newItinerary);
         saveLocalItineraries(list);
+        if (isHostMode) {
+          postToHost({ type: 'GUIA_CREATE_TRIP', payload: { itinerary: newItinerary } });
+        }
 
         modalNuevo.classList.add('hidden');
         btn.innerHTML = '<span>Generar Itinerario con Agente IA</span>';
@@ -1592,6 +1648,9 @@
         const list = getLocalItineraries();
         list.unshift(fallback);
         saveLocalItineraries(list);
+        if (isHostMode) {
+          postToHost({ type: 'GUIA_CREATE_TRIP', payload: { itinerary: fallback } });
+        }
         modalNuevo.classList.add('hidden');
         btn.innerHTML = '<span>Generar Itinerario con Agente IA</span>';
         btn.disabled = false;
@@ -1608,6 +1667,39 @@
         navigateToCatalog();
       }
     });
+
+    window.addEventListener('message', (event) => {
+      if (!isEmbeddedInHost() || event.source !== window.parent) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'GUIA_HOST_INIT' || msg.type === 'GUIA_SYNC_TRIPS') {
+        isHostMode = true;
+        hostOrigin = event.origin;
+        const payload = msg.payload || {};
+        hostGroupName = typeof payload.groupName === 'string' ? payload.groupName : '';
+        hostTrips = Array.isArray(payload.trips) ? payload.trips : [];
+
+        const badgeText = document.getElementById('storage-status-text');
+        if (badgeText) {
+          badgeText.innerText = hostGroupName ? 'Sync · ' + hostGroupName : 'Firestore Sync';
+        }
+
+        if (window.location.hash.startsWith('#detail/')) {
+          const currentId = window.location.hash.replace('#detail/', '');
+          const match = hostTrips.find(it => it.id === currentId);
+          if (match) {
+            activeItinerary = match;
+            renderItineraryDetail();
+            return;
+          }
+        }
+        navigateToCatalog();
+      }
+    });
+
+    if (isEmbeddedInHost()) {
+      postToHost({ type: 'GUIA_READY' });
+    }
 
     const initialHash = window.location.hash;
     if (initialHash.startsWith('#detail/')) {

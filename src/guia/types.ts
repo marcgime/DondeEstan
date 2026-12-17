@@ -29,12 +29,23 @@ export interface GroupItineraryMetadata {
   created_by_name: string;
 }
 
+/**
+ * Representación flexible del objeto de itinerario usado por la UI de GuIA
+ * para preservar todos sus campos al sincronizar con Firestore.
+ */
+export type GuiaRawItinerary = Record<string, unknown> & {
+  id?: string;
+  destino?: string;
+};
+
 export interface GroupTrip {
   id: string;
   groupId: string;
   metadatos: GroupItineraryMetadata;
   plan_diario: GroupDayPlan[];
   created_at: number;
+  updated_at?: number;
+  raw_itinerary?: GuiaRawItinerary;
 }
 
 export interface TravelPreferences {
@@ -57,3 +68,43 @@ export interface NewTripRequest {
   fecha_salida: string;
   preferencias: TravelPreferences;
 }
+
+export type GuiaBridgeHostMessage =
+  | {
+      type: 'GUIA_HOST_INIT';
+      payload: {
+        groupId: string;
+        groupName: string;
+        trips: GuiaRawItinerary[];
+      };
+    }
+  | {
+      type: 'GUIA_SYNC_TRIPS';
+      payload: {
+        groupId: string;
+        groupName: string;
+        trips: GuiaRawItinerary[];
+      };
+    };
+
+export type GuiaBridgeClientMessage =
+  | { type: 'GUIA_READY' }
+  | {
+      type: 'GUIA_CREATE_TRIP';
+      payload: {
+        itinerary: GuiaRawItinerary;
+      };
+    }
+  | {
+      type: 'GUIA_UPDATE_TRIP';
+      payload: {
+        tripId: string;
+        itinerary: GuiaRawItinerary;
+      };
+    }
+  | {
+      type: 'GUIA_DELETE_TRIP';
+      payload: {
+        tripId: string;
+      };
+    };

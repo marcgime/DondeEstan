@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   addDoc,
+  updateDoc,
   deleteDoc,
   query,
   orderBy,
@@ -9,7 +10,7 @@ import {
   type Firestore,
   type Unsubscribe,
 } from 'firebase/firestore';
-import type { GroupTrip } from './types';
+import type { GroupTrip, GuiaRawItinerary } from './types';
 
 export class GuiaService {
   constructor(private readonly db: Firestore) {}
@@ -50,6 +51,11 @@ export class GuiaService {
             },
             plan_diario: Array.isArray(data.plan_diario) ? data.plan_diario : [],
             created_at: data.created_at || 0,
+            updated_at: typeof data.updated_at === 'number' ? data.updated_at : undefined,
+            raw_itinerary:
+              data.raw_itinerary && typeof data.raw_itinerary === 'object'
+                ? ({ ...(data.raw_itinerary as GuiaRawItinerary), id: d.id } as GuiaRawItinerary)
+                : undefined,
           };
         });
         onTrips(trips);
@@ -81,6 +87,28 @@ export class GuiaService {
       created_at: Date.now(),
     });
     return docRef.id;
+  }
+
+  /**
+   * Actualiza un viaje existente del grupo.
+   */
+  async updateTrip(
+    groupId: string,
+    tripId: string,
+    tripData: Partial<Omit<GroupTrip, 'id' | 'created_at'>>
+  ): Promise<void> {
+    if (!groupId) {
+      throw new Error('ID de grupo requerido para actualizar un viaje.');
+    }
+    if (!tripId) {
+      throw new Error('ID de viaje requerido para actualizar.');
+    }
+    const tripRef = doc(this.db, 'groups', groupId, 'trips', tripId);
+    await updateDoc(tripRef, {
+      ...tripData,
+      groupId,
+      updated_at: Date.now(),
+    });
   }
 
   /**
