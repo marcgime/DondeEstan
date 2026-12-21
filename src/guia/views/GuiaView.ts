@@ -80,34 +80,43 @@ export function toGuiaRawItinerary(trip: GroupTrip): GuiaRawItinerary {
   };
 }
 
+function sanitizeForFirestore<T>(value: T): T {
+  try {
+    return JSON.parse(JSON.stringify(value)) as T;
+  } catch {
+    return value;
+  }
+}
+
 export function fromGuiaRawItinerary(
   itinerary: GuiaRawItinerary,
   groupId: string,
   user: UserProfile
 ): Omit<GroupTrip, 'id' | 'created_at'> {
+  const cleanItinerary = sanitizeForFirestore(itinerary);
   const metaObj =
-    itinerary.metadatos_itinerario && typeof itinerary.metadatos_itinerario === 'object'
-      ? (itinerary.metadatos_itinerario as Record<string, unknown>)
+    cleanItinerary.metadatos_itinerario && typeof cleanItinerary.metadatos_itinerario === 'object'
+      ? (cleanItinerary.metadatos_itinerario as Record<string, unknown>)
       : {};
 
   const destino =
-    (typeof itinerary.destino === 'string' && itinerary.destino) ||
+    (typeof cleanItinerary.destino === 'string' && cleanItinerary.destino) ||
     (typeof metaObj.destino === 'string' && metaObj.destino) ||
     'Destino';
   const alojamiento =
-    (typeof itinerary.alojamiento === 'string' && itinerary.alojamiento) ||
+    (typeof cleanItinerary.alojamiento === 'string' && cleanItinerary.alojamiento) ||
     (typeof metaObj.alojamiento === 'string' && metaObj.alojamiento) ||
     '';
   const fechaLlegada =
-    (typeof itinerary.llegada === 'string' && itinerary.llegada) ||
+    (typeof cleanItinerary.llegada === 'string' && cleanItinerary.llegada) ||
     (typeof metaObj.fecha_inicio === 'string' && metaObj.fecha_inicio) ||
     '';
   const fechaSalida =
-    (typeof itinerary.salida === 'string' && itinerary.salida) ||
+    (typeof cleanItinerary.salida === 'string' && cleanItinerary.salida) ||
     (typeof metaObj.fecha_fin === 'string' && metaObj.fecha_fin) ||
     '';
-  const planDiario = Array.isArray(itinerary.plan_diario)
-    ? (itinerary.plan_diario as GroupDayPlan[])
+  const planDiario = Array.isArray(cleanItinerary.plan_diario)
+    ? (cleanItinerary.plan_diario as GroupDayPlan[])
     : [];
 
   const duracionDias =
@@ -132,7 +141,7 @@ export function fromGuiaRawItinerary(
       created_by_name: user.display_name || user.email || 'Familiar',
     },
     plan_diario: planDiario,
-    raw_itinerary: itinerary,
+    raw_itinerary: cleanItinerary,
   };
 }
 
