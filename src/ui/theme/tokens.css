@@ -3,56 +3,56 @@
 @tailwind utilities;
 
 :root {
-  /* Surface Layers (iOS Native Grouped Palette) */
-  --color-surface-canvas: #F2F2F7;
-  --color-surface-base: #F9F9FB;
+  /* Surface Layers (Stitch Warm Ivory & Sand Palette) */
+  --color-surface-canvas: #FDF7E7;
+  --color-surface-base: #FAF0D7;
   --color-surface-elevated: #FFFFFF;
-  --color-surface-inset: #E5E5EA;
-  --color-surface-highest: #D1D1D6;
-  --color-surface-overlay: rgba(0, 0, 0, 0.30);
-  --color-surface-glass: rgba(249, 249, 251, 0.78);
-  --color-surface-glass-border: rgba(0, 0, 0, 0.06);
+  --color-surface-inset: #EFDBA5;
+  --color-surface-highest: #E6CE8E;
+  --color-surface-overlay: rgba(35, 27, 0, 0.30);
+  --color-surface-glass: rgba(253, 247, 231, 0.84);
+  --color-surface-glass-border: #DECFA4;
 
   /* Hairlines & Subtle Borders */
-  --color-border-subtle: rgba(60, 60, 67, 0.12);
-  --color-border-strong: rgba(0, 0, 0, 0.06);
-  --color-border-focus: #C85A32;
+  --color-border-subtle: #DECFA4;
+  --color-border-strong: rgba(122, 115, 94, 0.24);
+  --color-border-focus: #00486C;
 
   /* Typography Hierarchy */
-  --color-text-primary: #1C1C1E;
-  --color-text-secondary: #636366;
-  --color-text-disabled: #AEAEB2;
+  --color-text-primary: #231B00;
+  --color-text-secondary: #4A4535;
+  --color-text-disabled: #7A735E;
   --color-text-on-accent: #FFFFFF;
-  --color-text-accent: #C85A32;
-  --color-text-inverse: #F9F9FB;
+  --color-text-accent: #00486C;
+  --color-text-inverse: #FDF7E7;
 
-  /* Single Brand Accent (Terracotta Tint) */
-  --color-accent-primary: #C85A32;
-  --color-accent-primary-container: #E67248;
+  /* Brand Accents (Ocean Blue Primary, Olive Secondary, Burnt Orange Tertiary) */
+  --color-accent-primary: #00486C;
+  --color-accent-primary-container: #D3E7F7;
   --color-accent-on-primary: #FFFFFF;
-  --color-accent-on-primary-container: #FDECE6;
+  --color-accent-on-primary-container: #00314B;
 
-  --color-accent-secondary: #8E8E93;
-  --color-accent-secondary-container: #E5E5EA;
+  --color-accent-secondary: #6C6037;
+  --color-accent-secondary-container: #F3E2AE;
   --color-accent-on-secondary: #FFFFFF;
-  --color-accent-on-secondary-container: #1C1C1E;
+  --color-accent-on-secondary-container: #4A4123;
 
-  --color-accent-tertiary: #2E7D32;
-  --color-accent-tertiary-container: #E8F5E9;
+  --color-accent-tertiary: #B65115;
+  --color-accent-tertiary-container: #FDE2D2;
   --color-accent-on-tertiary: #FFFFFF;
-  --color-accent-on-tertiary-container: #1B5E20;
+  --color-accent-on-tertiary-container: #752D00;
 
   /* Status */
-  --color-status-online: #2E7D32;
-  --color-status-offline: #8E8E93;
-  --color-status-warning: #C85A32;
-  --color-status-error: #D32F2F;
-  --color-status-info: #C85A32;
+  --color-status-online: #B65115;
+  --color-status-offline: #7A735E;
+  --color-status-warning: #B65115;
+  --color-status-error: #BA1A1A;
+  --color-status-info: #00486C;
 
   /* Elevations (Solo en elementos flotantes) */
   --shadow-card: none;
-  --shadow-dock: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-alert: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-dock: 0 8px 24px rgba(35, 27, 0, 0.08);
+  --shadow-alert: 0 8px 24px rgba(35, 27, 0, 0.08);
 
   /* Global UI Zoom / Font Scale */
   --app-font-scale: 100%;
@@ -235,10 +235,10 @@ button:active:not(:disabled),
 
 /* Tab Bar inferior con Vibrancy / Blur */
 .glass-dock {
-  background-color: rgba(249, 249, 251, 0.78);
+  background-color: var(--color-surface-glass);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-surface-glass-border);
 }
 
 .floating-sheet-surface {
@@ -290,7 +290,7 @@ body {
   overscroll-behavior-y: none;
   touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
   background-color: var(--color-surface-canvas);
   color: var(--color-text-primary);
 }
