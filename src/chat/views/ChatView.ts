@@ -57,7 +57,7 @@ export function renderChatView(
       <div class="absolute inset-x-4 safe-composer-bottom z-20">
         <form 
           id="chat-composer-form" 
-          class="max-w-md mx-auto flex items-center gap-2 p-1.5 rounded-[16px] glass-dock shadow-dock"
+          class="max-w-md mx-auto flex items-center gap-2 p-1.5 rounded-[16px] bg-surface-elevated border border-border-subtle shadow-dock"
         >
           <input 
             type="text" 
