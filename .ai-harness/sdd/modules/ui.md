@@ -42,8 +42,8 @@ Concentra la experiencia gráfica, los componentes reutilizables, la maquetació
 - **Invariantes:** Se compacta a solo iconos tras `4000ms` de inactividad; al tocarlo se reexpande; libera su timer al desmontarse.
 
 ### CT-UI-08: Pantalla de Intro de Arranque (`IntroSplash`)
-- **Símbolo / Archivo:** `src/ui/components/IntroSplash.ts::mountIntroSplash`
-- **Invariantes:** Overlay no bloqueante sobre `#app` que reproduce `/media/intro-splash.mp4` (2,5 s, 720×720 centrado sobre degradado adaptable) y ejecuta una transición FLIP de 500 ms hacia `#auth-app-logo` (Login) o `#nav-btn-map` (Mapa), con timeout de seguridad y liberación determinista del `<video>`.
+- **Símbolo / Archivo:** `src/ui/components/IntroSplash.ts::mountIntroSplash`, `notifyIntroAppReady`
+- **Invariantes:** Overlay pre-montado en `index.html` desde ms 0 que reproduce `/media/intro-splash.mp4` (2,5 s, 720×720 centrado sobre degradado adaptable) con sincronización de doble puerta (`videoDone` + `notifyIntroAppReady`) y transición FLIP de 500 ms hacia `#auth-app-logo` (Login) o `#nav-btn-map` (Mapa), con timeout de seguridad y liberación determinista del `<video>`.
 
 ---
 

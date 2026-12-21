@@ -15,8 +15,26 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" as="image" href="/media/intro-splash-poster.jpg" />
+    <link rel="preload" as="video" href="/media/intro-splash.mp4" type="video/mp4" />
   </head>
   <body class="h-full w-full overflow-hidden bg-surface-canvas text-text-primary antialiased select-none flex flex-col">
+    <div id="intro-splash-overlay" class="intro-splash-overlay" aria-hidden="true">
+      <div id="intro-splash-backdrop" class="intro-splash-backdrop"></div>
+      <div id="intro-splash-stage" class="intro-splash-stage">
+        <video
+          id="intro-splash-video"
+          class="intro-splash-video"
+          src="/media/intro-splash.mp4"
+          poster="/media/intro-splash-poster.jpg"
+          autoplay
+          muted
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        ></video>
+      </div>
+    </div>
     <div id="ios-status-bar-shield" aria-hidden="true"></div>
     <div id="app" class="flex-1 min-h-0 w-full flex flex-col overflow-hidden"></div>
     <script type="module" src="/src/main.ts"></script>

@@ -2,18 +2,24 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   computeFlipTransform,
   resolveIntroTarget,
+  notifyIntroAppReady,
+  resetIntroSplashStateForTests,
   DEFAULT_INTRO_TRANSITION_MS,
   DEFAULT_INTRO_FALLBACK_MS,
+  DEFAULT_APP_READY_GRACE_MS,
 } from '../../../src/ui/components/IntroSplash';
 
 describe('IntroSplash (CT-UI-08 / BR-UI-07)', () => {
   afterEach(() => {
+    resetIntroSplashStateForTests();
     vi.restoreAllMocks();
   });
 
-  it('define la transición FLIP en exactamente 500ms (0,5s) y timeout de seguridad >= 2500ms', () => {
+  it('define la transición FLIP en exactamente 500ms (0,5s), timeout de seguridad >= 2500ms y ventana de gracia', () => {
     expect(DEFAULT_INTRO_TRANSITION_MS).toBe(500);
     expect(DEFAULT_INTRO_FALLBACK_MS).toBeGreaterThanOrEqual(2500);
+    expect(DEFAULT_APP_READY_GRACE_MS).toBeGreaterThanOrEqual(1000);
+    expect(() => notifyIntroAppReady()).not.toThrow();
   });
 
   it('calcula correctamente el desplazamiento y escala FLIP hacia el logotipo de login', () => {

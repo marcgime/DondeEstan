@@ -24,7 +24,7 @@ import { GuiaService, renderGuiaView } from './guia';
 import { setGlobalChatUnreadCount, type FloatingTabId } from './ui/components/FloatingTabBar';
 import { registerServiceWorker, clearAppBadge } from './core/pwa';
 import { checkAndRenderIosInstallPrompt } from './ui/components/PwaInstallPrompt';
-import { mountIntroSplash } from './ui/components/IntroSplash';
+import { mountIntroSplash, notifyIntroAppReady } from './ui/components/IntroSplash';
 
 const appContainer = document.getElementById('app');
 
@@ -39,6 +39,7 @@ function init(): void {
 
   if (!isFirebaseConfigured()) {
     renderConfigNotice(appContainer!);
+    notifyIntroAppReady();
     return;
   }
 
@@ -86,6 +87,7 @@ function init(): void {
         authService,
         onAuthenticated: () => {},
       });
+      notifyIntroAppReady();
       return;
     }
 
@@ -128,6 +130,7 @@ function init(): void {
               return authService.resendVerificationEmail(user);
             },
           });
+          notifyIntroAppReady();
           return;
         }
 
@@ -269,6 +272,7 @@ function init(): void {
           if (!isAppInitialized) {
             isAppInitialized = true;
             renderTab();
+            notifyIntroAppReady();
 
             if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
               navigator.serviceWorker.addEventListener('message', (event) => {
