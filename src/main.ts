@@ -24,6 +24,7 @@ import { GuiaService, renderGuiaView } from './guia';
 import { setGlobalChatUnreadCount, type FloatingTabId } from './ui/components/FloatingTabBar';
 import { registerServiceWorker, clearAppBadge } from './core/pwa';
 import { checkAndRenderIosInstallPrompt } from './ui/components/PwaInstallPrompt';
+import { mountIntroSplash } from './ui/components/IntroSplash';
 
 const appContainer = document.getElementById('app');
 
@@ -32,6 +33,7 @@ if (!appContainer) {
 }
 
 function init(): void {
+  mountIntroSplash();
   initUiScale();
   registerServiceWorker();
 

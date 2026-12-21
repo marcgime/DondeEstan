@@ -6,8 +6,8 @@ name: "Componentes Visuales, Sistema de Diseño y Maquetación"
 target_path: "src/ui/"
 scope: "block_ui.md"
 owner: "Design & Frontend Team"
-version: "1.0.0"
-last_updated: "2026-11-11"
+version: "1.1.0"
+last_updated: "2026-12-21"
 ```
 
 ---
@@ -41,6 +41,10 @@ Concentra la experiencia gráfica, los componentes reutilizables, la maquetació
 - **Símbolo / Archivo:** `src/ui/components/FloatingTabBar.ts::renderFloatingTabBar`
 - **Invariantes:** Se compacta a solo iconos tras `4000ms` de inactividad; al tocarlo se reexpande; libera su timer al desmontarse.
 
+### CT-UI-08: Pantalla de Intro de Arranque (`IntroSplash`)
+- **Símbolo / Archivo:** `src/ui/components/IntroSplash.ts::mountIntroSplash`
+- **Invariantes:** Overlay no bloqueante sobre `#app` que reproduce `/media/intro-splash.mp4` (2,5 s, 720×720 centrado sobre degradado adaptable) y ejecuta una transición FLIP de 500 ms hacia `#auth-app-logo` (Login) o `#nav-btn-map` (Mapa), con timeout de seguridad y liberación determinista del `<video>`.
+
 ---
 
 ## 3. Reglas de Negocio e Invariantes (BR-*)
@@ -51,6 +55,7 @@ Concentra la experiencia gráfica, los componentes reutilizables, la maquetació
 - **BR-UI-04:** `DS-NAV-DOCK` oculta las etiquetas textuales tras 4 segundos sin interacción dejando solo los 3 logotipos.
 - **BR-UI-05:** El manifiesto PWA (`public/manifest.json`) y las etiquetas de `index.html` declaran `"DondeEstan"` como nombre por defecto al guardar en el escritorio o pantalla de inicio, y utilizan el logotipo oficial como favicon (`/favicon.png`), `apple-touch-icon` (`/icons/apple-touch-icon.png`), iconos PWA (`/icons/icon-192.png`, `/icons/icon-512.png`) y cabecera visual de la app (`AuthView`, `PwaInstallPrompt`).
 - **BR-UI-06:** `FloatingTabBar` muestra un globo rojo (`#chat-unread-badge`) con el número de mensajes no leídos sobre la pestaña `Chat` siempre que haya mensajes nuevos pendientes, ocultándolo automáticamente al entrar en la pestaña `Chat`.
+- **BR-UI-07:** En cada apertura de la aplicación, `IntroSplash` reproduce el vídeo de marca pre-procesado a 2,5 s mientras Firebase y la vista inicial cargan en paralelo, finalizando con una transición FLIP de 0,5 s hacia `#auth-app-logo` (si va a Inicio de Sesión) o hacia `#nav-btn-map` (si entra logeado al Mapa), respetando `prefers-reduced-motion` y con timeout de seguridad para iOS PWA.
 
 ---
 
@@ -65,3 +70,4 @@ Concentra la experiencia gráfica, los componentes reutilizables, la maquetació
 | CT-UI-05 | `applyUiScale` / `initUiScale` | `src/ui/theme/ui_scale.ts` | `tests/unit/core/pwa.test.ts` |
 | CT-UI-06 | `renderFloatingTabBar` | `src/ui/components/FloatingTabBar.ts` | `tests/unit/ui/floating_tab_bar.test.ts` |
 | CT-UI-07 | `renderAuthView` | `src/auth/views/AuthView.ts` | `tests/unit/core/pwa.test.ts` |
+| CT-UI-08 | `mountIntroSplash` | `src/ui/components/IntroSplash.ts` | `tests/unit/ui/intro_splash.test.ts` |

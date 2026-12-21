@@ -22,7 +22,7 @@ export function renderAuthView(
         <div class="w-full max-w-sm flex flex-col items-center my-auto">
           
           <!-- App Header & Logo -->
-          <div class="w-20 h-20 mb-5 rounded-[20px] bg-surface-elevated border border-border-strong flex items-center justify-center overflow-hidden">
+          <div id="auth-app-logo" class="w-20 h-20 mb-5 rounded-[20px] bg-surface-elevated border border-border-strong flex items-center justify-center overflow-hidden">
             <img src="/icons/icon-192.png" alt="DondeEstan" class="w-full h-full object-cover" />
           </div>
 

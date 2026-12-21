@@ -1,5 +1,5 @@
 // Service Worker para DondeEstan PWA
-const CACHE_NAME = 'dondeestan-shell-v14';
+const CACHE_NAME = 'dondeestan-shell-v15';
 
 const STATIC_PRECACHE = [
   '/',
@@ -8,7 +8,9 @@ const STATIC_PRECACHE = [
   '/favicon.png',
   '/icons/apple-touch-icon.png',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/media/intro-splash.mp4',
+  '/media/intro-splash-poster.jpg'
 ];
 
 self.addEventListener('install', (event) => {
